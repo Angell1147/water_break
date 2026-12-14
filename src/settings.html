@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Break Settings</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; margin: 0; background: #f6fbff; color: #20323d; }
+    .wrap { padding: 22px; }
+    h1 { margin: 0 0 4px 0; font-size: 24px; color: #1477c9; }
+    p.sub { margin: 0 0 20px 0; color: #5a6d79; font-size: 13px; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .row:last-child { margin-bottom: 0; }
+    label { font-size: 14px; font-weight: 600; }
+    .hint { font-size: 11px; color: #6a7b86; margin-top: 3px; font-weight: 400; }
+    input[type=number] { width: 100px; padding: 8px 10px; border-radius: 9px; border: 1px solid #d3e2ec; font-size: 14px; }
+    input[type=checkbox] { width: 18px; height: 18px; }
+    .stats { font-size: 14px; line-height: 1.7; }
+    .stats strong { color: #1477c9; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button { border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .primary { background: #2a93e6; color: #fff; }
+    .secondary { background: #eaf3f9; color: #2f4d5f; }
+    .saved { font-size: 12px; color: #2a9a5a; min-height: 16px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Water Break</h1>
+    <p class="sub">Configure your reminder and water tracking.</p>
+
+    <div class="card stats" id="stats">
+      Today: <strong id="todayMl">0</strong> ml (<strong id="todayGlasses">0</strong> glasses)
+      <br/>Goal: <strong id="goalMl">2000</strong> ml
+      <br/>Status: <span id="status">—</span>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="intervalMin">Reminder interval</label>
+          <div class="hint">Minutes between reminders</div>
+        </div>
+        <input id="intervalMin" type="number" min="1" max="600" step="1" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="drinkMl">Drink amount</label>
+          <div class="hint">Milliliters per "I drank" click</div>
+        </div>
+        <input id="drinkMl" type="number" min="50" max="2000" step="10" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="goalGlasses">Daily goal (glasses)</label>
+          <div class="hint">Goal = glasses × drink amount</div>
+        </div>
+        <input id="goalGlasses" type="number" min="1" max="30" step="1" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="snoozeMin">Snooze time</label>
+          <div class="hint">Minutes when you hit Snooze</div>
+        </div>
+        <input id="snoozeMin" type="number" min="1" max="120" step="1" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="soundEnabled">Sound</label>
+          <div class="hint">Play a small beep on reminder</div>
+        </div>
+        <input id="soundEnabled" type="checkbox" />
+      </div>
+      <div class="row">
+        <div>
+          <label for="launchAtLogin">Launch at login</label>
+          <div class="hint">Start Water Break when you log in</div>
+        </div>
+        <input id="launchAtLogin" type="checkbox" />
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="saveBtn">Save</button>
+      <button class="secondary" id="remindBtn">Remind now</button>
+      <button class="secondary" id="pauseBtn">Pause/Resume</button>
+      <button class="secondary" id="resetBtn">Reset today</button>
+    </div>
+    <div class="saved" id="saved"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let current = null;
+
+    function render(s) {
+      current = s;
+      $('todayMl').textContent = s.todayMl;
+      $('todayGlasses').textContent = s.todayGlasses;
+      $('goalMl').textContent = s.goalMl;
+      $('status').textContent = s.paused ? 'Paused' : `Active (every ${s.intervalMin} min)`;
+      $('intervalMin').value = s.intervalMin;
+      $('drinkMl').value = s.drinkMl;
+      $('goalGlasses').value = s.goalGlasses;
+      $('snoozeMin').value = s.snoozeMin || 5;
+      $('soundEnabled').checked = !!s.soundEnabled;
+      $('launchAtLogin').checked = !!s.launchAtLogin;
+      $('pauseBtn').textContent = s.paused ? 'Resume' : 'Pause';
+    }
+
+    function flash(msg) {
+      const el = $('saved');
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 1500);
+    }
+
+    $('saveBtn').addEventListener('click', () => {
+      window.waterBreak.updateSettings({
+        intervalMin: Number($('intervalMin').value),
+        drinkMl: Number($('drinkMl').value),
+        goalGlasses: Number($('goalGlasses').value),
+        snoozeMin: Number($('snoozeMin').value),
+        soundEnabled: $('soundEnabled').checked,
+        launchAtLogin: $('launchAtLogin').checked
+      });
+      flash('Saved');
+    });
+
+    $('remindBtn').addEventListener('click', () => window.waterBreak.remindNow());
+    $('pauseBtn').addEventListener('click', () => window.waterBreak.togglePause());
+    $('resetBtn').addEventListener('click', () => { window.waterBreak.resetToday(); flash('Today reset'); });
+
+    window.waterBreak.onState((s) => render(s));
+    window.waterBreak.getState().then(render).catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Break</title>
+  <link rel="stylesheet" href="./overlay.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="card hidden" id="card">
+      <div class="bubble">
+        <div class="bubble-text" id="bubbleText">Drink water!</div>
+        <div class="actions">
+          <button class="btn primary" id="drinkBtn">Drank</button>
+          <button class="btn ghost" id="snoozeBtn" title="Snooze">Snooze</button>
+          <button class="btn ghost icon" id="closeBtn" aria-label="Dismiss" title="Dismiss">×</button>
+        </div>
+      </div>
+      <div class="mascot-wrap">
+        <img id="mascot" class="mascot" alt="mascot" />
+      </div>
+    </div>
+  </div>
+  <script src="./overlay.js"></script>
+</body>
+</html>
