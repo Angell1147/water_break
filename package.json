@@ -17,6 +17,10 @@
   "build": {
     "appId": "com.angell.waterbreak",
     "productName": "Water Break",
+    "electronLanguages": [
+      "en"
+    ],
+    "afterPack": "scripts/after-pack.js",
     "files": [
       "src/**/*",
       "assets/**/*",
@@ -28,6 +32,9 @@
         "dir",
         "dmg"
       ]
+    },
+    "dmg": {
+      "format": "UDBZ"
     },
     "directories": {
       "output": "dist"

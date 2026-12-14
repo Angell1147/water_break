@@ -16,7 +16,7 @@ A small macOS menu-bar app that nudges you to drink water. A cute sticker peeks 
 
 ## Install
 
-1. Download the latest `Water Break-<version>-arm64.dmg` from the [Releases](../../releases/latest) page.
+1. Download the latest `.dmg` from the [Releases](../../releases/latest) page.
 2. Open the `.dmg` and drag **Water Break** into **Applications**.
 3. Launch **Water Break** from Applications.
 
@@ -39,7 +39,7 @@ A small macOS menu-bar app that nudges you to drink water. A cute sticker peeks 
 |---|---|
 | Reminder interval | 45 minutes |
 | Drink amount | 250 ml |
-| Daily goal | 8 glasses |
+| Daily goal | 2000 ml |
 | Snooze | 5 minutes |
 | Sound | On |
 | Launch at login | On |
@@ -74,6 +74,19 @@ Build output:
 
 > Builds are unsigned (no Apple Developer ID), so first launch requires the right-click → Open step noted above.
 
+## Releasing
+
+Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`). To publish a new version:
+
+```bash
+npm version patch          # bumps package.json (e.g. 1.0.1), commits, and tags v1.0.1
+git push --follow-tags     # pushes the commit and the tag
+```
+
+The tag triggers a macOS build on GitHub, which publishes a Release with the DMG attached (takes a few minutes; progress is on the **Actions** tab). Use `npm version minor` or `major` for bigger changes.
+
+To test a build without releasing, open **Actions → Release → Run workflow**. The DMG is attached to that run under **Artifacts**.
+
 ## Customizing stickers
 
 Reminder stickers are picked at random from `assets/stickers/`.
@@ -85,6 +98,8 @@ Reminder stickers are picked at random from `assets/stickers/`.
 pip install pillow numpy
 npm run prepare-stickers
 ```
+
+  Output goes to `images/processed/`. Review it and copy the stickers you want into `assets/stickers/`. The script never modifies `assets/stickers/`.
 
 ## License
 

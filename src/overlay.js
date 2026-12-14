@@ -39,7 +39,7 @@ function playBeep() {
 
 function renderState(s) {
   currentState = s;
-  const goalMl = s.goalMl || (s.goalGlasses * s.drinkMl) || 2000;
+  const goalMl = s.goalMl || 2000;
   const todayMl = s.todayMl || 0;
   const snoozeMin = s.snoozeMin || 5;
   snoozeBtn.textContent = `${snoozeMin}m`;

@@ -6,7 +6,10 @@ from collections import deque
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES = os.path.join(ROOT, 'images')
-OUT = os.path.join(ROOT, 'assets', 'stickers')
+# Write to a staging folder, never straight into assets/stickers/, so re-running this
+# can't wipe or override the hand-picked set the app actually ships with.
+# Review the output and copy the ones you want into assets/stickers/.
+OUT = os.path.join(IMAGES, 'processed')
 
 
 def remove_bg_crop(img, bg=None, tol=38, feather=1.2, pad=10):
@@ -85,9 +88,9 @@ def split_components(path, bg_color=(255, 255, 255), tol=30, min_area=1500):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    # clean old generated stickers
+    # clean only this script's previous output in the staging folder
     for f in os.listdir(OUT):
-        if f.lower().endswith('.png'):
+        if f.startswith('sticker-') and f.lower().endswith('.png'):
             os.remove(os.path.join(OUT, f))
 
     count = 0
@@ -117,6 +120,7 @@ def main():
         count += 1
 
     print(f'generated {count} stickers in {OUT}')
+    print('copy the ones you want into assets/stickers/ to use them in the app')
     for name in sorted(os.listdir(OUT)):
         if name.endswith('.png'):
             im = Image.open(os.path.join(OUT, name))

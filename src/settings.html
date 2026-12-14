@@ -31,8 +31,7 @@
     <p class="sub">Configure your reminder and water tracking.</p>
 
     <div class="card stats" id="stats">
-      Today: <strong id="todayMl">0</strong> ml (<strong id="todayGlasses">0</strong> glasses)
-      <br/>Goal: <strong id="goalMl">2000</strong> ml
+      Today: <strong id="todayMl">0</strong> / <strong id="goalMlStat">2000</strong> ml (<strong id="goalPercent">0</strong>%)
       <br/>Status: <span id="status">—</span>
     </div>
 
@@ -53,10 +52,10 @@
       </div>
       <div class="row">
         <div>
-          <label for="goalGlasses">Daily goal (glasses)</label>
-          <div class="hint">Goal = glasses × drink amount</div>
+          <label for="goalMl">Daily goal</label>
+          <div class="hint">Total milliliters per day</div>
         </div>
-        <input id="goalGlasses" type="number" min="1" max="30" step="1" />
+        <input id="goalMl" type="number" min="250" max="10000" step="50" />
       </div>
       <div class="row">
         <div>
@@ -100,12 +99,12 @@
     function render(s) {
       current = s;
       $('todayMl').textContent = s.todayMl;
-      $('todayGlasses').textContent = s.todayGlasses;
-      $('goalMl').textContent = s.goalMl;
+      $('goalMlStat').textContent = s.goalMl;
+      $('goalPercent').textContent = s.goalPercent;
       $('status').textContent = s.paused ? 'Paused' : `Active (every ${s.intervalMin} min)`;
       $('intervalMin').value = s.intervalMin;
       $('drinkMl').value = s.drinkMl;
-      $('goalGlasses').value = s.goalGlasses;
+      $('goalMl').value = s.goalMl;
       $('snoozeMin').value = s.snoozeMin || 5;
       $('soundEnabled').checked = !!s.soundEnabled;
       $('launchAtLogin').checked = !!s.launchAtLogin;
@@ -122,7 +121,7 @@
       window.waterBreak.updateSettings({
         intervalMin: Number($('intervalMin').value),
         drinkMl: Number($('drinkMl').value),
-        goalGlasses: Number($('goalGlasses').value),
+        goalMl: Number($('goalMl').value),
         snoozeMin: Number($('snoozeMin').value),
         soundEnabled: $('soundEnabled').checked,
         launchAtLogin: $('launchAtLogin').checked
